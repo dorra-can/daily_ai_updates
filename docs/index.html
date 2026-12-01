@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Daily</title>
+<meta name="description" content="Every AI update in one place: model launches, Claude Code & Codex tips, safety and alignment, research and videos.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --text: #16181d; --muted: #5f6672; --faint: #8a909b;
+  --line: #e3e6eb; --accent: #4f46e5; --accent-soft: #eef0ff; --new: #e11d48; --chip: #f0f2f5;
+  --shadow: 0 1px 2px rgba(16,24,40,.05);
+  --c-models: #7c3aed; --c-coding: #0891b2; --c-safety: #dc2626; --c-industry: #ca8a04; --c-research: #059669; --c-videos: #db2777;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1115; --panel: #171a21; --text: #e8eaee; --muted: #a1a8b3; --faint: #727985;
+    --line: #262a33; --accent: #8b8cf8; --accent-soft: #23254a; --new: #fb7185; --chip: #20242c;
+    --shadow: none;
+    --c-models: #a78bfa; --c-coding: #22d3ee; --c-safety: #f87171; --c-industry: #facc15; --c-research: #34d399; --c-videos: #f472b6;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1115; --panel: #171a21; --text: #e8eaee; --muted: #a1a8b3; --faint: #727985;
+  --line: #262a33; --accent: #8b8cf8; --accent-soft: #23254a; --new: #fb7185; --chip: #20242c;
+  --shadow: none;
+  --c-models: #a78bfa; --c-coding: #22d3ee; --c-safety: #f87171; --c-industry: #facc15; --c-research: #34d399; --c-videos: #f472b6;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+a { color: inherit; }
+button, input, select { font: inherit; color: inherit; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px; }
+
+header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar { display: flex; align-items: center; gap: 12px; padding: 12px 0 10px; }
+.brand { font-weight: 750; font-size: 20px; letter-spacing: -.02em; white-space: nowrap; }
+.brand span { color: var(--accent); }
+.updated { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.spacer { flex: 1; }
+.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 12px; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; box-shadow: var(--shadow); }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.icon { padding: 6px 9px; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.spin { display: inline-block; }
+.loading .spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding-bottom: 8px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { border: 0; background: transparent; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  color: var(--muted); font-weight: 550; }
+.tab:hover { background: var(--chip); color: var(--text); }
+.tab.active { background: var(--text); color: var(--bg); }
+.tab .n { font-size: 12px; opacity: .7; margin-left: 4px; font-variant-numeric: tabular-nums; }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 14px 0 6px; }
+.search { flex: 1 1 220px; min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: 9px;
+  padding: 7px 12px; outline: none; }
+.search:focus { border-color: var(--accent); }
+select.btn { padding-right: 8px; }
+.orgs { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 10px; }
+.chip { border: 1px solid var(--line); background: var(--panel); border-radius: 999px; padding: 3px 10px; font-size: 13px;
+  cursor: pointer; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+.toggle input { accent-color: var(--accent); }
+
+.newbar { display: none; align-items: center; gap: 10px; margin: 6px 0 4px; padding: 9px 14px; border-radius: 10px;
+  background: var(--accent-soft); font-size: 14px; }
+.newbar.show { display: flex; }
+.newbar b { color: var(--new); }
+.linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; padding: 0; font-weight: 600; }
+
+.day { margin: 22px 0 8px; font-size: 13px; font-weight: 700; color: var(--faint); text-transform: uppercase; letter-spacing: .06em; }
+.list { display: flex; flex-direction: column; gap: 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; gap: 14px;
+  box-shadow: var(--shadow); }
+.card:hover { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.card.is-new { border-left: 3px solid var(--new); }
+.card .body { min-width: 0; flex: 1; }
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 12.5px; color: var(--muted); }
+.meta .org { font-weight: 650; color: var(--text); display: inline-flex; align-items: center; gap: 6px; }
+.meta .dot { width: 8px; height: 8px; border-radius: 50%; }
+.newtag { color: #fff; background: var(--new); border-radius: 4px; font-size: 10.5px; font-weight: 800; padding: 1px 5px; letter-spacing: .04em; }
+.title { display: block; font-size: 16px; font-weight: 650; line-height: 1.35; margin: 3px 0 4px; text-decoration: none; letter-spacing: -.005em; }
+.title:hover { color: var(--accent); }
+.title:visited { color: var(--muted); }
+.summary { color: var(--muted); font-size: 14px; margin: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tag { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .9; cursor: pointer; background: none; }
+.tag.tip { background: var(--c-coding); color: var(--panel); border-color: var(--c-coding); }
+.hn { font-size: 12.5px; color: var(--muted); text-decoration: none; }
+.hn:hover { color: var(--accent); }
+.thumb { flex: 0 0 168px; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: var(--chip); position: relative; align-self: flex-start; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb .play { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 26px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+.empty { text-align: center; color: var(--muted); padding: 60px 0; }
+.more { display: flex; justify-content: center; margin: 18px 0; }
+
+footer { margin: 40px 0 60px; color: var(--faint); font-size: 13px; }
+footer details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+footer summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+.srcgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 16px; margin-top: 10px; }
+.srcgrid div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bad { color: var(--new); }
+kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+
+@media (max-width: 640px) {
+  .updated { display: none; }
+  .thumb { flex-basis: 108px; }
+  .title { font-size: 15px; }
+  .btn .label { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">⚡ AI <span>Daily</span></div>
+      <div class="updated" id="updated">Loading…</div>
+      <div class="spacer"></div>
+      <button class="btn primary" id="refresh" title="Fetch the latest (R)"><span class="spin">↻</span><span class="label">Refresh</span></button>
+      <button class="btn icon" id="theme" title="Toggle light / dark" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Categories"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="filters">
+    <input class="search" id="q" type="search" placeholder="Search titles, sources…  ( / )" autocomplete="off">
+    <select class="btn" id="range" aria-label="Time range">
+      <option value="1">Last 24 hours</option>
+      <option value="3">Last 3 days</option>
+      <option value="7" selected>Last 7 days</option>
+      <option value="30">Last 30 days</option>
+    </select>
+    <label class="toggle"><input type="checkbox" id="onlyNew"> Only new</label>
+    <label class="toggle" id="tipsWrap" hidden><input type="checkbox" id="onlyTips"> 💡 Tips &amp; how-tos only</label>
+  </div>
+  <div class="orgs" id="orgs"></div>
+  <div class="newbar" id="newbar">
+    <span><b id="newCount">0</b> new since your last visit</span>
+    <span class="spacer"></span>
+    <button class="linkbtn" id="markRead">Mark all as read</button>
+  </div>
+  <div id="feed"></div>
+  <footer>
+    <details id="srcDetails"><summary id="srcSummary">Sources</summary><div class="srcgrid" id="srcList"></div></details>
+    <p>Each item links to the original article or video. Edit <code>sources.json</code> to add or remove feeds.
+       Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh · <kbd>1</kbd>–<kbd>7</kbd> tabs.</p>
+  </footer>
+</main>
+
+<script>
+(() => {
+  const TABS = [
+    ["all", "All", "🗞️"],
+    ["models", "New Models & Launches", "🚀"],
+    ["coding", "Claude Code & Codex", "🧑‍💻"],
+    ["safety", "Safety & Alignment", "🛡️"],
+    ["industry", "Industry & Company News", "🏢"],
+    ["research", "Research", "🔬"],
+    ["videos", "Videos & Tutorials", "🎥"],
+  ];
+  const ORG_COLORS = {
+    OpenAI: "#10a37f", Anthropic: "#d97757", Google: "#4285f4", Meta: "#0866ff", Amazon: "#ff9900",
+    Microsoft: "#00a4ef", NVIDIA: "#76b900", xAI: "#8b8f98", Mistral: "#fa520f", "Hugging Face": "#ffcc4d",
+    Media: "#9b59b6", Safety: "#e5484d", Community: "#14b8a6", "Hacker News": "#ff6600",
+  };
+  const PAGE = 60;
+  const $ = (id) => document.getElementById(id);
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  };
+  const session = {
+    get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, v); } catch {} },
+  };
+
+  // ---- state ---------------------------------------------------------------
+  const state = {
+    data: null,
+    tab: store.get("tab", "all"),
+    range: store.get("range", 7),
+    orgs: new Set(store.get("orgs", [])),
+    q: "",
+    onlyNew: false,
+    onlyTips: false,
+    shown: PAGE,
+  };
+
+  // "New" = first seen after your previous visit. The baseline is fixed for
+  // the whole browser-tab session so refreshing doesn't wipe the markers.
+  let baseline = Number(session.get("baseline"));
+  if (!baseline) {
+    baseline = store.get("lastVisit", Date.now() - 24 * 3600e3);
+    session.set("baseline", String(baseline));
+    store.set("lastVisit", Date.now());
+  }
+
+  // ---- theme ---------------------------------------------------------------
+  const applyTheme = (t) => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+  applyTheme(store.get("theme", null));
+  $("theme").onclick = () => {
+    const dark = document.documentElement.dataset.theme
+      ? document.documentElement.dataset.theme === "dark"
+      : matchMedia("(prefers-color-scheme: dark)").matches;
+    const next = dark ? "light" : "dark";
+    applyTheme(next); store.set("theme", next);
+  };
+
+  // ---- helpers -------------------------------------------------------------
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const safeUrl = (u) => /^https?:\/\//i.test(u || "") ? u : "#";
+  const ago = (t) => {
+    const s = (Date.now() - t) / 1000;
+    if (s < 60) return "just now";
+    if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+    if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+    if (s < 7 * 86400) return `${Math.floor(s / 86400)}d ago`;
+    return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  };
+  const dayLabel = (t) => {
+    const d = new Date(t); const today = new Date(); today.setHours(0, 0, 0, 0);
+    const day = new Date(d); day.setHours(0, 0, 0, 0);
+    const diff = Math.round((today - day) / 86400e3);
+    if (diff === 0) return "Today";
+    if (diff === 1) return "Yesterday";
+    return d.toLocaleDateString(undefined, { weekday: "long", month: "short", day: "numeric" });
+  };
+  const isNew = (it) => it._seen > baseline && it._t > baseline - 3 * 86400e3;
+  const catColor = (c) => `var(--c-${c})`;
+
+  // ---- data ----------------------------------------------------------------
+  async function load(force = false) {
+    const btn = $("refresh");
+    btn.disabled = true; btn.classList.add("loading");
+    try {
+      if (force) {
+        // When served by serve.py this re-fetches every feed right now.
+        // On GitHub Pages the endpoint doesn't exist and we just reload the JSON.
+        try { await fetch("api/refresh", { method: "POST" }); } catch {}
+      }
+      const res = await fetch(`data/news.json?t=${Date.now()}`, { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      for (const it of data.items) {
+        it._t = Date.parse(it.date);
+        it._seen = Date.parse(it.first_seen || it.date);
+        it._hay = `${it.title} ${it.summary} ${it.source} ${it.org}`.toLowerCase();
+      }
+      state.data = data;
+      render();
+    } catch (err) {
+      $("feed").innerHTML = `<div class="empty">Couldn't load the news (${esc(err.message)}).<br>
+        If you opened this file directly, run <code>python3 serve.py</code> instead.</div>`;
+      $("updated").textContent = "";
+    } finally {
+      btn.disabled = false; btn.classList.remove("loading");
+    }
+  }
+
+  function filtered({ ignoreTab = false } = {}) {
+    const cutoff = Date.now() - state.range * 86400e3;
+    const q = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+    return state.data.items.filter((it) => {
+      if (it._t < cutoff) return false;
+      if (!ignoreTab && state.tab !== "all" && !it.categories.includes(state.tab)) return false;
+      if (state.orgs.size && !state.orgs.has(it.org)) return false;
+      if (state.onlyNew && !isNew(it)) return false;
+      if (!ignoreTab && state.tab === "coding" && state.onlyTips && !it.tip) return false;
+      if (q.length && !q.every((w) => it._hay.includes(w))) return false;
+      return true;
+    });
+  }
+
+  // ---- rendering -----------------------------------------------------------
+  function renderTabs() {
+    const base = filtered({ ignoreTab: true });
+    const counts = { all: base.length };
+    for (const it of base) for (const c of it.categories) counts[c] = (counts[c] || 0) + 1;
+    $("tabs").innerHTML = TABS.map(([key, label, emoji]) =>
+      `<button class="tab ${state.tab === key ? "active" : ""}" data-tab="${key}">${emoji} ${label}<span class="n">${counts[key] || 0}</span></button>`
+    ).join("");
+    $("tipsWrap").hidden = state.tab !== "coding";
+  }
+
+  function renderOrgs() {
+    const cutoff = Date.now() - state.range * 86400e3;
+    const counts = {};
+    for (const it of state.data.items) if (it._t >= cutoff) counts[it.org] = (counts[it.org] || 0) + 1;
+    const orgs = Object.keys(ORG_COLORS).filter((o) => counts[o] || state.orgs.has(o));
+    $("orgs").innerHTML = orgs.map((o) =>
+      `<button class="chip ${state.orgs.has(o) ? "on" : ""}" data-org="${esc(o)}"><span class="dot" style="background:${ORG_COLORS[o]}"></span>${esc(o)} <span style="opacity:.6">${counts[o] || 0}</span></button>`
+    ).join("") + (state.orgs.size ? `<button class="chip" data-org="__clear">✕ Clear</button>` : "");
+  }
+
+  function card(it) {
+    const fresh = isNew(it);
+    const tags = it.categories.filter((c) => c !== state.tab).map((c) => {
+      const label = TABS.find((t) => t[0] === c)?.[1] || c;
+      return `<button class="tag" data-tab="${c}" style="color:${catColor(c)}">${esc(label)}</button>`;
+    });
+    if (it.tip) tags.unshift(`<span class="tag tip">💡 Tip / how-to</span>`);
+    const thumb = it.kind === "video" && it.image
+      ? `<a class="thumb" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(safeUrl(it.image))}" alt=""><span class="play">▶</span></a>` : "";
+    const disc = it.discussion && it.discussion !== it.link
+      ? ` · <a class="hn" href="${esc(safeUrl(it.discussion))}" target="_blank" rel="noopener">💬 discussion</a>` : "";
+    return `<article class="card ${fresh ? "is-new" : ""}">
+      ${thumb}
+      <div class="body">
+        <div class="meta">
+          ${fresh ? '<span class="newtag">NEW</span>' : ""}
+          <span class="org"><span class="dot" style="background:${ORG_COLORS[it.org] || "var(--faint)"}"></span>${esc(it.source)}</span>
+          <span title="${esc(new Date(it._t).toLocaleString())}">${ago(it._t)}</span>${disc}
+        </div>
+        <a class="title" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a>
+        ${it.summary ? `<p class="summary">${esc(it.summary)}</p>` : ""}
+        ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    const d = state.data;
+    if (!d) return;
+    const gen = Date.parse(d.generated_at);
+    const ok = d.sources.filter((s) => s.ok).length;
+    $("updated").textContent = `Updated ${ago(gen)} · ${ok}/${d.sources.length} sources`;
+    $("updated").title = new Date(gen).toLocaleString();
+    $("range").value = String(state.range);
+    $("onlyNew").checked = state.onlyNew;
+    $("onlyTips").checked = state.onlyTips;
+    renderTabs();
+    renderOrgs();
+
+    const newCount = d.items.filter(isNew).length;
+    $("newCount").textContent = newCount;
+    $("newbar").classList.toggle("show", newCount > 0);
+
+    const items = filtered();
+    if (!items.length) {
+      $("feed").innerHTML = `<div class="empty">Nothing here for these filters. Try a longer time range.</div>`;
+    } else {
+      let html = "", lastDay = "";
+      for (const it of items.slice(0, state.shown)) {
+        const label = dayLabel(it._t);
+        if (label !== lastDay) {
+          if (lastDay) html += "</div>";
+          html += `<div class="day">${label}</div><div class="list">`;
+          lastDay = label;
+        }
+        html += card(it);
+      }
+      html += "</div>";
+      if (items.length > state.shown) html += `<div class="more"><button class="btn" id="more">Show more (${items.length - state.shown} left)</button></div>`;
+      $("feed").innerHTML = html;
+    }
+
+    const bad = d.sources.filter((s) => !s.ok);
+    $("srcSummary").textContent = `Sources: ${ok} working${bad.length ? `, ${bad.length} failed this run` : ""}`;
+    $("srcList").innerHTML = d.sources.map((s) =>
+      `<div class="${s.ok ? "" : "bad"}" title="${esc(s.error || "")}">${s.ok ? "✓" : "✗"} ${esc(s.source)} <span style="opacity:.6">${s.ok ? s.count : "failed"}</span></div>`
+    ).join("");
+  }
+
+  // ---- events --------------------------------------------------------------
+  const setTab = (t) => { state.tab = t; state.shown = PAGE; store.set("tab", t); render(); window.scrollTo({ top: 0 }); };
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest("[data-tab]");
+    if (tab) return setTab(tab.dataset.tab);
+    const chip = e.target.closest("[data-org]");
+    if (chip) {
+      const o = chip.dataset.org;
+      if (o === "__clear") state.orgs.clear();
+      else state.orgs.has(o) ? state.orgs.delete(o) : state.orgs.add(o);
+      store.set("orgs", [...state.orgs]); state.shown = PAGE; render(); return;
+    }
+    if (e.target.id === "more") { state.shown += PAGE; render(); }
+  });
+  $("refresh").onclick = () => load(true);
+  $("range").onchange = (e) => { state.range = Number(e.target.value); store.set("range", state.range); state.shown = PAGE; render(); };
+  $("onlyNew").onchange = (e) => { state.onlyNew = e.target.checked; state.shown = PAGE; render(); };
+  $("onlyTips").onchange = (e) => { state.onlyTips = e.target.checked; state.shown = PAGE; render(); };
+  let qTimer;
+  $("q").oninput = (e) => { clearTimeout(qTimer); qTimer = setTimeout(() => { state.q = e.target.value; state.shown = PAGE; render(); }, 120); };
+  $("markRead").onclick = () => { baseline = Date.now(); session.set("baseline", String(baseline)); store.set("lastVisit", baseline); state.onlyNew = false; render(); };
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, select, textarea") || e.metaKey || e.ctrlKey || e.altKey) {
+      if (e.key === "Escape") e.target.blur();
+      return;
+    }
+    if (e.key === "/") { e.preventDefault(); $("q").focus(); }
+    else if (e.key === "r" || e.key === "R") load(true);
+    else if (/^[1-7]$/.test(e.key)) setTab(TABS[Number(e.key) - 1][0]);
+  });
+  // Keep the "x minutes ago" labels honest if the tab stays open.
+  setInterval(() => state.data && render(), 5 * 60e3);
+
+  load(false);
+})();
+</script>
+</body>
+</html>
