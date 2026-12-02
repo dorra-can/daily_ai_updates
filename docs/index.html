@@ -43,7 +43,7 @@ header.top { position: sticky; top: 0; z-index: 10; background: color-mix(in srg
 .brand span { color: var(--accent); }
 .updated { color: var(--muted); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .spacer { flex: 1; }
-.btn { border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 12px; cursor: pointer;
+.btn { text-decoration: none; border: 1px solid var(--line); background: var(--panel); border-radius: 9px; padding: 6px 12px; cursor: pointer;
   display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; box-shadow: var(--shadow); }
 .btn:hover { border-color: var(--accent); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -130,6 +130,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
       <div class="brand">⚡ AI <span>Daily</span></div>
       <div class="updated" id="updated">Loading…</div>
       <div class="spacer"></div>
+      <a class="btn" href="https://hackertube.org" target="_blank" rel="noopener" title="Karpathy's HackerTube: YouTube videos recommended in Hacker News comments (see its AI & Data area)">📺<span class="label">HackerTube</span></a>
       <button class="btn primary" id="refresh" title="Fetch the latest (R)"><span class="spin">↻</span><span class="label">Refresh</span></button>
       <button class="btn icon" id="theme" title="Toggle light / dark" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
     </div>
@@ -178,7 +179,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   const ORG_COLORS = {
     OpenAI: "#10a37f", Anthropic: "#d97757", Google: "#4285f4", Meta: "#0866ff", Amazon: "#ff9900",
     Microsoft: "#00a4ef", NVIDIA: "#76b900", xAI: "#8b8f98", Mistral: "#fa520f", "Hugging Face": "#ffcc4d",
-    Media: "#9b59b6", Safety: "#e5484d", Community: "#14b8a6", "Hacker News": "#ff6600",
+    Media: "#9b59b6", Lobsters: "#ac130d", Safety: "#e5484d", Community: "#14b8a6", "Hacker News": "#ff6600",
   };
   const PAGE = 60;
   const $ = (id) => document.getElementById(id);

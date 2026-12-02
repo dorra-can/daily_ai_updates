@@ -4,6 +4,7 @@ One page with every AI update worth knowing about. Open it, hit refresh, and rea
 
 | Tab | What lands there |
 |---|---|
+| 🔥 **Trending** | What people are upvoting right now, ranked Hacker-News-style (votes decay with age): HN front page, HN searches, Lobsters, Hugging Face daily papers |
 | 🚀 **New Models & Launches** | New models and products from OpenAI, Anthropic, Google/DeepMind, Meta, Amazon, Microsoft, NVIDIA, xAI, Mistral, Hugging Face |
 | 🧑‍💻 **Claude Code & Codex** | Release notes, Codex changelog, Hacker News threads, and tips and how-to videos (tick **💡 Tips & how-tos only**) |
 | 🛡️ **Safety & Alignment** | Alignment Forum, LessWrong, the CAIS AI Safety Newsletter, Import AI, Zvi, Gary Marcus, AI Snake Oil, plus risk, regulation and "dystopian" stories from the news |
@@ -46,7 +47,7 @@ Edit `sources.json`. Each entry is a feed:
 
 - `category` is the tab the source always shows in: `models`, `coding`, `safety`, `industry`, `research` or `videos`. Use `auto` to sort by keywords only. Keyword rules in `build.py` also add stories to other matching tabs.
 - `"require_ai": true` keeps only AI-related posts from a general-tech feed.
-- Hacker News searches use `{"type": "hn", "query": "...", "title_regex": "...", "min_points": 30}`.
+- Hacker News searches use `{"type": "hn", "tags": "front_page", "title_regex": "..."}` for the live front page, or `{"type": "hn", "query": "...", "title_regex": "...", "min_points": 30}`.
 - YouTube channels: `https://www.youtube.com/feeds/videos.xml?channel_id=UC...`.
 
 Run `python3 build.py` to test. It prints which feeds worked and which failed.
@@ -54,5 +55,6 @@ Run `python3 build.py` to test. It prints which feeds worked and which failed.
 ## Notes
 
 - Anthropic, Meta and xAI don't publish RSS, so their blogs come from the community mirror [Olshansk/rss-feeds](https://github.com/Olshansk/rss-feeds).
+- The 📺 **HackerTube** button opens Karpathy's [hackertube.org](https://hackertube.org), a site of YouTube videos recommended in Hacker News comments. Its AI & Data area holds about 700 videos. Those are older "classic" talks rather than news, so they're linked rather than mixed into the feed.
 - Reddit blocks most automated feed readers, so it isn't included.
 - If a feed fails, its last good stories stay on the page. The **Sources** panel at the bottom shows any feed that failed.

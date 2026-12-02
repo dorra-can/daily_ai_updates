@@ -1,5 +1,5 @@
 {
-  "_comment": "Add or remove feeds here. type: rss (RSS or Atom) | hn (Hacker News search). category = default tab (or \"auto\" to classify by keywords only); keyword rules in build.py add more tags automatically.",
+  "_comment": "Add or remove feeds here. type: rss (RSS or Atom) | hn (Hacker News search; tags=front_page for the live front page) | lobsters (JSON) | hf_papers (Hugging Face daily papers). category = default tab (or \"auto\" to classify by keywords only); keyword rules in build.py add more tags automatically.",
   "sources": [
     {"name": "OpenAI News", "org": "OpenAI", "type": "rss", "url": "https://openai.com/news/rss.xml", "category": "auto"},
     {"name": "Anthropic News", "org": "Anthropic", "type": "rss", "url": "https://raw.githubusercontent.com/Olshansk/rss-feeds/main/feeds/feed_anthropic_news.xml", "category": "auto"},
@@ -27,6 +27,9 @@
     {"name": "HN: Claude Code", "org": "Hacker News", "type": "hn", "query": "\"claude code\"", "title_regex": "claude code", "min_points": 25, "category": "coding"},
     {"name": "HN: Codex", "org": "Hacker News", "type": "hn", "query": "codex", "title_regex": "\\bcodex\\b", "min_points": 25, "category": "coding"},
     {"name": "HN: AI agents & coding", "org": "Hacker News", "type": "hn", "query": "agent", "title_regex": "coding agents?|ai agents?|agentic|cursor|copilot|vibe.?cod|\\bmcp\\b", "min_points": 60, "category": "coding"},
+    {"name": "HN front page (AI)", "org": "Hacker News", "type": "hn", "tags": "front_page", "title_regex": "\\bai\\b|\\bllms?\\b|openai|anthropic|claude|gemini|gpt|deepmind|codex|agents?\\b|model|karpathy|neural|machine learning|copilot|cursor|chatgpt|mistral|llama|deepseek|qwen", "min_points": 1, "category": "industry"},
+    {"name": "Lobsters (ai tag)", "org": "Community", "type": "lobsters", "url": "https://lobste.rs/t/ai.json", "category": "auto"},
+    {"name": "Hugging Face daily papers", "org": "Hugging Face", "type": "hf_papers", "min_points": 1, "category": "research", "max_items": 30},
     {"name": "HN: top AI stories", "org": "Hacker News", "type": "hn", "query": "AI", "title_regex": "\\bai\\b|llm|openai|anthropic|claude|gemini|gpt|deepmind|model", "min_points": 300, "category": "industry"},
 
     {"name": "TechCrunch AI", "org": "Media", "type": "rss", "url": "https://techcrunch.com/category/artificial-intelligence/feed/", "category": "industry"},

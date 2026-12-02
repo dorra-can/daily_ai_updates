@@ -279,14 +279,16 @@ def parse_feed(data: bytes) -> list[dict]:
 
 def fetch_hn(src: dict, since: datetime) -> list[dict]:
     params = {
-        "query": src["query"],
-        "tags": "story",
+        "query": src.get("query", ""),
+        "tags": src.get("tags", "story"),
         "numericFilters": f"points>={src.get('min_points', 20)},created_at_i>={int(since.timestamp())}",
         "hitsPerPage": "50",
         "restrictSearchableAttributes": "title",
         "typoTolerance": "false",
     }
-    must = re.compile(src.get("title_regex", re.escape(src["query"].strip('"'))), re.I)
+    if not params["query"]:  # e.g. the current front page, filtered by title_regex below
+        del params["query"], params["restrictSearchableAttributes"], params["typoTolerance"]
+    must = re.compile(src.get("title_regex", re.escape(src.get("query", "").strip('"'))), re.I)
     url = "https://hn.algolia.com/api/v1/search?" + urllib.parse.urlencode(params)
     data = json.loads(fetch(url))
     out = []
@@ -307,10 +309,52 @@ def fetch_hn(src: dict, since: datetime) -> list[dict]:
     return out
 
 
+def fetch_lobsters(src: dict, since: datetime) -> list[dict]:
+    out = []
+    for s in json.loads(fetch(src["url"])):
+        out.append({
+            "title": clean_text(s.get("title"), 220),
+            "link": s.get("url") or s.get("comments_url"),
+            "summary": f"{s.get('score', 0)} points · {s.get('comment_count', 0)} comments on Lobsters · "
+                       + ", ".join(s.get("tags", [])),
+            "date": parse_date(s.get("created_at")),
+            "image": None,
+            "discussion": s.get("comments_url"),
+            "points": s.get("score", 0),
+            "comments": s.get("comment_count", 0),
+        })
+    return out
+
+
+def fetch_hf_papers(src: dict, since: datetime) -> list[dict]:
+    out = []
+    for d in json.loads(fetch("https://huggingface.co/api/daily_papers")):
+        p = d.get("paper", {})
+        if not p.get("id"):
+            continue
+        upvotes = p.get("upvotes", 0)
+        if upvotes < src.get("min_points", 0):
+            continue
+        link = f"https://huggingface.co/papers/{p['id']}"
+        out.append({
+            "title": clean_text(d.get("title") or p.get("title"), 220),
+            "link": link,
+            "summary": clean_text(d.get("summary") or p.get("summary")),
+            "date": parse_date(d.get("publishedAt") or p.get("publishedAt")),
+            "image": d.get("thumbnail"),
+            "points": upvotes,
+            "comments": d.get("numComments", 0),
+        })
+    return out
+
+
+FETCHERS = {"hn": fetch_hn, "lobsters": fetch_lobsters, "hf_papers": fetch_hf_papers}
+
+
 def fetch_source(src: dict, since: datetime) -> tuple[dict, list[dict], str | None]:
     try:
-        if src["type"] == "hn":
-            items = fetch_hn(src, since)
+        if src["type"] in FETCHERS:
+            items = FETCHERS[src["type"]](src, since)
         else:
             items = parse_feed(fetch(src["url"]))
         return src, items, None
@@ -381,7 +425,7 @@ def build(days: int = 30, quiet: bool = False) -> dict:
                     "first_seen": prev.get("first_seen") if prev else now.isoformat(timespec="seconds"),
                     "source": src["name"],
                     "org": src["org"],
-                    "kind": "video" if source_type == "youtube" else ("discussion" if src["type"] == "hn" else "article"),
+                    "kind": "video" if source_type == "youtube" else ("discussion" if src["type"] in ("hn", "lobsters") else "article"),
                     "categories": cats,
                     "tip": "coding" in cats and bool(TIP_RE.search(r["title"])),
                 }
