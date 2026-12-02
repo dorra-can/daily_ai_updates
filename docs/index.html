@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Daily</title>
 <meta name="description" content="Every AI update in one place: model launches, Claude Code & Codex tips, safety and alignment, research and videos.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#4f46e5">
 <style>
 :root {
   --bg: #f6f7f9; --panel: #ffffff; --text: #16181d; --muted: #5f6672; --faint: #8a909b;
@@ -130,6 +133,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
       <div class="brand">⚡ AI <span>Daily</span></div>
       <div class="updated" id="updated">Loading…</div>
       <div class="spacer"></div>
+      <a class="btn" href="swipe.html" title="Swipe through stories one at a time, like Inshorts">📱<span class="label">Swipe</span></a>
       <a class="btn" href="https://hackertube.org" target="_blank" rel="noopener" title="Karpathy's HackerTube: YouTube videos recommended in Hacker News comments (see its AI & Data area)">📺<span class="label">HackerTube</span></a>
       <button class="btn primary" id="refresh" title="Fetch the latest (R)"><span class="spin">↻</span><span class="label">Refresh</span></button>
       <button class="btn icon" id="theme" title="Toggle light / dark" aria-label="Toggle light or dark theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
@@ -418,6 +422,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   // Keep the "x minutes ago" labels honest if the tab stays open.
   setInterval(() => state.data && render(), 5 * 60e3);
 
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
   load(false);
 })();
 </script>

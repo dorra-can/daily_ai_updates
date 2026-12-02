@@ -14,6 +14,16 @@ One page with every AI update worth knowing about. Open it, hit refresh, and rea
 
 Every card links to the original article or video. You can filter by company, search, pick a time range (24h to 30 days), and see what's **NEW** since your last visit.
 
+## 📱 Swipe mode (like Inshorts)
+
+Open `swipe.html`, or tap **📱 Swipe** in the header. You get one story per screen: a picture, the headline and a short summary. Swipe up for the next one, and tap **Read full story** to open the original site. Stories you've seen lose their NEW badge. On a computer, use ↑/↓ (or j/k) and Enter.
+
+**Install it like an app:** open https://dorra-can.github.io/daily_ai_updates/swipe.html on your phone.
+- iPhone (Safari): Share → **Add to Home Screen**.
+- Android (Chrome): ⋮ menu → **Add to Home screen** / **Install app**.
+
+It then opens full-screen from its own icon. It also still opens offline, showing the stories from your last visit.
+
 ## Option A: on your computer (refresh = fresh news)
 
 You only need Python 3.9 or newer. There's nothing to install.

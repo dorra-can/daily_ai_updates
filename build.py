@@ -362,6 +362,65 @@ def fetch_source(src: dict, since: datetime) -> tuple[dict, list[dict], str | No
         return src, [], f"{type(exc).__name__}: {exc}"[:200]
 
 
+META_TAG_RE = re.compile(r"<meta\s[^>]*>", re.I)
+ATTR_RE = re.compile(r"""(property|name|content)\s*=\s*["']([^"']*)["']""", re.I)
+
+
+def page_meta(url: str) -> dict:
+    """Read the og:image / og:description that sites publish for link previews."""
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+    with urllib.request.urlopen(req, timeout=8) as resp:
+        if "html" not in (resp.headers.get("Content-Type") or "html"):
+            return {}
+        head = resp.read(300_000).decode("utf-8", errors="replace")
+    meta = {}
+    for tag in META_TAG_RE.findall(head):
+        attrs = {k.lower(): v for k, v in ATTR_RE.findall(tag)}
+        key = (attrs.get("property") or attrs.get("name") or "").lower()
+        if "content" not in attrs:
+            continue
+        if key in ("og:image", "twitter:image", "twitter:image:src") and "image" not in meta:
+            meta["image"] = urllib.parse.urljoin(url, html.unescape(attrs["content"]))
+        elif key in ("og:description", "description", "twitter:description") and "description" not in meta:
+            meta["description"] = clean_text(attrs["content"])
+    return meta
+
+
+def enrich_with_page_meta(items: list[dict], now: datetime, quiet: bool, max_fetches: int = 300) -> None:
+    """Give recent stories a preview image (for the swipe view) and give
+    Hacker News / Lobsters links a real summary instead of "123 points"."""
+    recent = now - timedelta(days=10)
+    todo = [
+        it for it in items
+        if not it.get("meta_checked") and it["kind"] != "video"
+        and (not it.get("image") or it["kind"] == "discussion")
+        and (parse_date(it["date"]) or now) >= recent
+        and it["link"].startswith("http") and "news.ycombinator.com" not in it["link"]
+    ]
+    todo.sort(key=lambda it: it["date"], reverse=True)
+    todo = todo[:max_fetches]
+
+    def work(it: dict) -> tuple[dict, dict]:
+        try:
+            return it, page_meta(it["link"])
+        except Exception:
+            return it, {}
+
+    found = 0
+    with cf.ThreadPoolExecutor(max_workers=16) as pool:
+        for it, meta in pool.map(work, todo):
+            it["meta_checked"] = True
+            img = meta.get("image", "")
+            if img.startswith("http") and not it.get("image"):
+                it["image"] = img
+                found += 1
+            if it["kind"] == "discussion" and len(meta.get("description", "")) > 40:
+                it["summary"] = meta["description"]
+                it["summary_from_page"] = True
+    if not quiet and todo:
+        print(f"Fetched link previews for {len(todo)} stories ({found} new images)", file=sys.stderr)
+
+
 def item_id(link: str, title: str) -> str:
     key = (link or title).split("#")[0].rstrip("/").lower()
     return hashlib.sha1(key.encode()).hexdigest()[:12]
@@ -431,6 +490,13 @@ def build(days: int = 30, quiet: bool = False) -> dict:
                 }
                 if r.get("image"):
                     item["image"] = r["image"]
+                elif prev:
+                    # Reuse the preview image / description fetched in an earlier run.
+                    for key in ("image", "summary_from_page", "meta_checked"):
+                        if prev.get(key):
+                            item[key] = prev[key]
+                    if prev.get("summary_from_page"):
+                        item["summary"] = prev["summary"]
                 if r.get("discussion"):
                     item["discussion"] = r["discussion"]
                 if r.get("points"):
@@ -460,6 +526,8 @@ def build(days: int = 30, quiet: bool = False) -> dict:
             items.pop(it["id"], None)
         else:
             seen_titles[key] = it["id"]
+
+    enrich_with_page_meta(list(items.values()), now, quiet)
 
     ordered = sorted(items.values(), key=lambda x: x["date"], reverse=True)
     result = {
