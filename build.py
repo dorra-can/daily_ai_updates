@@ -302,6 +302,7 @@ def fetch_hn(src: dict, since: datetime) -> list[dict]:
             "image": None,
             "discussion": hn_link,
             "points": h.get("points", 0),
+            "comments": h.get("num_comments") or 0,
         })
     return out
 
@@ -388,7 +389,9 @@ def build(days: int = 30, quiet: bool = False) -> dict:
                     item["image"] = r["image"]
                 if r.get("discussion"):
                     item["discussion"] = r["discussion"]
-                    item["points"] = r.get("points", 0)
+                if r.get("points"):
+                    item["points"] = r["points"]
+                    item["comments"] = r.get("comments", 0)
                 items[iid] = item
                 kept += 1
             status.append({"source": src["name"], "org": src["org"], "ok": err is None, "count": kept, "error": err})

@@ -98,6 +98,7 @@ select.btn { padding-right: 8px; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .tag { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; opacity: .9; cursor: pointer; background: none; }
 .tag.tip { background: var(--c-coding); color: var(--panel); border-color: var(--c-coding); }
+.votes { color: #ff6600; font-weight: 700; font-variant-numeric: tabular-nums; }
 .hn { font-size: 12.5px; color: var(--muted); text-decoration: none; }
 .hn:hover { color: var(--accent); }
 .thumb { flex: 0 0 168px; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: var(--chip); position: relative; align-self: flex-start; }
@@ -158,7 +159,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   <footer>
     <details id="srcDetails"><summary id="srcSummary">Sources</summary><div class="srcgrid" id="srcList"></div></details>
     <p>Each item links to the original article or video. Edit <code>sources.json</code> to add or remove feeds.
-       Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh · <kbd>1</kbd>–<kbd>7</kbd> tabs.</p>
+       Shortcuts: <kbd>/</kbd> search · <kbd>R</kbd> refresh · <kbd>1</kbd>–<kbd>8</kbd> tabs.</p>
   </footer>
 </main>
 
@@ -166,6 +167,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
 (() => {
   const TABS = [
     ["all", "All", "🗞️"],
+    ["trending", "Trending", "🔥"],
     ["models", "New Models & Launches", "🚀"],
     ["coding", "Claude Code & Codex", "🧑‍💻"],
     ["safety", "Safety & Alignment", "🛡️"],
@@ -242,6 +244,8 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   };
   const isNew = (it) => it._seen > baseline && it._t > baseline - 3 * 86400e3;
   const catColor = (c) => `var(--c-${c})`;
+  // Hacker-News-style ranking: votes decay with age, so fresh + popular wins.
+  const hot = (it) => ((it.points || 0) + 2 * (it.comments || 0) ** 0.5) / Math.pow((Date.now() - it._t) / 3600e3 + 2, 1.5);
 
   // ---- data ----------------------------------------------------------------
   async function load(force = false) {
@@ -277,7 +281,8 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
     const q = state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     return state.data.items.filter((it) => {
       if (it._t < cutoff) return false;
-      if (!ignoreTab && state.tab !== "all" && !it.categories.includes(state.tab)) return false;
+      if (!ignoreTab && state.tab === "trending" && !it.points) return false;
+      if (!ignoreTab && !["all", "trending"].includes(state.tab) && !it.categories.includes(state.tab)) return false;
       if (state.orgs.size && !state.orgs.has(it.org)) return false;
       if (state.onlyNew && !isNew(it)) return false;
       if (!ignoreTab && state.tab === "coding" && state.onlyTips && !it.tip) return false;
@@ -289,7 +294,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
   // ---- rendering -----------------------------------------------------------
   function renderTabs() {
     const base = filtered({ ignoreTab: true });
-    const counts = { all: base.length };
+    const counts = { all: base.length, trending: base.filter((it) => it.points).length };
     for (const it of base) for (const c of it.categories) counts[c] = (counts[c] || 0) + 1;
     $("tabs").innerHTML = TABS.map(([key, label, emoji]) =>
       `<button class="tab ${state.tab === key ? "active" : ""}" data-tab="${key}">${emoji} ${label}<span class="n">${counts[key] || 0}</span></button>`
@@ -316,6 +321,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
     if (it.tip) tags.unshift(`<span class="tag tip">💡 Tip / how-to</span>`);
     const thumb = it.kind === "video" && it.image
       ? `<a class="thumb" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(safeUrl(it.image))}" alt=""><span class="play">▶</span></a>` : "";
+    const votes = it.points ? `<span class="votes" title="${it.points} points · ${it.comments || 0} comments">▲ ${it.points}</span>` : "";
     const disc = it.discussion && it.discussion !== it.link
       ? ` · <a class="hn" href="${esc(safeUrl(it.discussion))}" target="_blank" rel="noopener">💬 discussion</a>` : "";
     return `<article class="card ${fresh ? "is-new" : ""}">
@@ -323,7 +329,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
       <div class="body">
         <div class="meta">
           ${fresh ? '<span class="newtag">NEW</span>' : ""}
-          <span class="org"><span class="dot" style="background:${ORG_COLORS[it.org] || "var(--faint)"}"></span>${esc(it.source)}</span>
+          ${votes}<span class="org"><span class="dot" style="background:${ORG_COLORS[it.org] || "var(--faint)"}"></span>${esc(it.source)}</span>
           <span title="${esc(new Date(it._t).toLocaleString())}">${ago(it._t)}</span>${disc}
         </div>
         <a class="title" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a>
@@ -351,12 +357,14 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
     $("newbar").classList.toggle("show", newCount > 0);
 
     const items = filtered();
+    const ranked = state.tab === "trending";
+    if (ranked) items.sort((a, b) => hot(b) - hot(a));
     if (!items.length) {
       $("feed").innerHTML = `<div class="empty">Nothing here for these filters. Try a longer time range.</div>`;
     } else {
       let html = "", lastDay = "";
       for (const it of items.slice(0, state.shown)) {
-        const label = dayLabel(it._t);
+        const label = ranked ? "Most upvoted right now" : dayLabel(it._t);
         if (label !== lastDay) {
           if (lastDay) html += "</div>";
           html += `<div class="day">${label}</div><div class="list">`;
@@ -404,7 +412,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
     }
     if (e.key === "/") { e.preventDefault(); $("q").focus(); }
     else if (e.key === "r" || e.key === "R") load(true);
-    else if (/^[1-7]$/.test(e.key)) setTab(TABS[Number(e.key) - 1][0]);
+    else if (/^[1-8]$/.test(e.key)) setTab(TABS[Number(e.key) - 1][0]);
   });
   // Keep the "x minutes ago" labels honest if the tab stays open.
   setInterval(() => state.data && render(), 5 * 60e3);
