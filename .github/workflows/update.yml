@@ -7,7 +7,7 @@ on:
     - cron: "17 * * * *"   # every hour at :17
   workflow_dispatch:        # "Run workflow" button for an instant update
   push:
-    branches: [main]
+    branches: [main, claude/dreamy-feynman-b1iird]
     paths: ["docs/**", "build.py", "sources.json", ".github/workflows/update.yml"]
 
 permissions:

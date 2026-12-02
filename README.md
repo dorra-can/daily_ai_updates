@@ -29,7 +29,7 @@ This opens http://localhost:8000. Loading the page re-fetches all feeds if the d
 
 `.github/workflows/update.yml` fetches all feeds every hour and publishes the page to GitHub Pages.
 
-1. Merge this into `main`.
+1. Make sure this code is on the repo's default branch (Settings → General shows which branch that is).
 2. Go to **Settings → Pages → Build and deployment → Source** and choose **GitHub Actions**.
 3. Go to **Actions → Update AI news → Run workflow** for the first build.
 
