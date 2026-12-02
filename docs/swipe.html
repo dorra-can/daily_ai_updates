@@ -173,7 +173,7 @@ h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.28; letter-spacing: -.01e
     const votes = it.points ? `<span class="votes">▲ ${it.points}</span> ·` : "";
     const disc = it.discussion && it.discussion !== it.link
       ? `<a class="icon-btn" href="${esc(safeUrl(it.discussion))}" target="_blank" rel="noopener" title="Discussion" aria-label="Discussion">💬</a>` : "";
-    const summary = it.summary && !/^\d+ points ·/.test(it.summary) ? it.summary : "";
+    const summary = it.ai_summary || (it.summary && !/^\d+ points ·/.test(it.summary) ? it.summary : "");
     return `<section class="slide" data-i="${i}" data-id="${esc(it.id)}"><article class="card">
       <a class="media" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener" tabindex="-1">${media}${it.kind === "video" ? '<span class="play">▶</span>' : ""}</a>
       <div class="content">

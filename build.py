@@ -26,6 +26,8 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import summarize
+
 ROOT = Path(__file__).resolve().parent
 SOURCES = ROOT / "sources.json"
 OUT = ROOT / "docs" / "data" / "news.json"
@@ -492,7 +494,7 @@ def build(days: int = 30, quiet: bool = False) -> dict:
                     item["image"] = r["image"]
                 elif prev:
                     # Reuse the preview image / description fetched in an earlier run.
-                    for key in ("image", "summary_from_page", "meta_checked"):
+                    for key in ("image", "summary_from_page", "meta_checked", "ai_summary"):
                         if prev.get(key):
                             item[key] = prev[key]
                     if prev.get("summary_from_page"):
@@ -528,6 +530,7 @@ def build(days: int = 30, quiet: bool = False) -> dict:
             seen_titles[key] = it["id"]
 
     enrich_with_page_meta(list(items.values()), now, quiet)
+    summarize.summarize(list(items.values()), now, quiet)  # no-op unless OPENROUTER_API_KEY is set
 
     ordered = sorted(items.values(), key=lambda x: x["date"], reverse=True)
     result = {

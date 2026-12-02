@@ -41,6 +41,11 @@ jobs:
 
       - name: Fetch feeds
         run: python3 build.py
+        env:
+          # Optional: add these under Settings → Secrets and variables → Actions.
+          # Without the key the page just uses each site's own description.
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_MODELS: ${{ vars.OPENROUTER_MODELS }}
 
       - name: Save news.json for the next run
         uses: actions/cache/save@v4

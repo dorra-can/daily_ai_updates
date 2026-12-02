@@ -11,6 +11,9 @@ The owner wants routine work done by cheaper subagents (defined in `.claude/agen
 - **category-tuner** (Sonnet): audit and tune the keyword rules that decide which tab a story lands in.
 Use them for these jobs and relay only their short summaries. Never `cat` the whole of `docs/data/news.json`; it is big. Query it with a small python one-liner instead.
 
+## AI summaries
+`summarize.py` (stdlib only) adds `ai_summary` to recent items through OpenRouter when `OPENROUTER_API_KEY` is set (a GitHub Actions secret). The owner wants **free models only**. Don't add paid fallbacks. Free models often return HTTP 429 ("rate-limited upstream"). The script retries and stays within a 5-minute time budget. Summaries are carried over between runs in news.json, so each story is summarised once.
+
 ## Conventions
 - `build.py` stays stdlib-only, so it runs on any machine and in Actions without `pip install`.
 - `docs/data/news.json` is generated and gitignored. Don't commit it.

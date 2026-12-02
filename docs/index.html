@@ -338,7 +338,7 @@ kbd { font: 11px ui-monospace, monospace; border: 1px solid var(--line); border-
           <span title="${esc(new Date(it._t).toLocaleString())}">${ago(it._t)}</span>${disc}
         </div>
         <a class="title" href="${esc(safeUrl(it.link))}" target="_blank" rel="noopener">${esc(it.title)}</a>
-        ${it.summary ? `<p class="summary">${esc(it.summary)}</p>` : ""}
+        ${it.ai_summary || it.summary ? `<p class="summary">${esc(it.ai_summary || it.summary)}</p>` : ""}
         ${tags.length ? `<div class="tags">${tags.join("")}</div>` : ""}
       </div>
     </article>`;

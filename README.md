@@ -24,6 +24,17 @@ Open `swipe.html`, or tap **📱 Swipe** in the header. You get one story per sc
 
 It then opens full-screen from its own icon. It also still opens offline, showing the stories from your last visit.
 
+## ✍️ AI summaries (optional, free)
+
+With an [OpenRouter](https://openrouter.ai) key, every new story gets an Inshorts-style summary of about 60 words. The summaries are written by **free** models only (`summarize.py` sets the order: ERNIE 5.5 Flash, then Gemma 4, then OpenRouter's free auto-router), so they cost $0.
+
+1. Go to Settings → Secrets and variables → Actions → **New repository secret**.
+2. Name it `OPENROUTER_API_KEY` and paste your key as the value.
+
+Without the key, the page shows each site's own short description instead. To try different models, add a repository **variable** named `OPENROUTER_MODELS` with a comma-separated list of model ids.
+
+Free models are sometimes busy. The script waits and retries, and anything it misses is summarised on the next hourly run. AI summaries can contain mistakes, so tap through to the original story for anything important.
+
 ## Option A: on your computer (refresh = fresh news)
 
 You only need Python 3.9 or newer. There's nothing to install.
