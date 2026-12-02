@@ -35,6 +35,8 @@ This opens http://localhost:8000. Loading the page re-fetches all feeds if the d
 
 Your page is then at `https://dorra-can.github.io/daily_ai_updates/`. Bookmark it on your phone.
 
+It keeps itself running. GitHub pauses scheduled jobs on public repos after 60 days without commits, so a weekly **keepalive** job re-enables the workflow through GitHub's API. If the repo has had no commits for 50 days, it also commits a one-line timestamp to `.github/keepalive`. If the page ever shows "Updated … days ago", open the **Actions** tab and re-enable the workflow.
+
 > GitHub Pages on a **private** repo needs a paid GitHub plan (Pro/Team). On a free plan, either make the repo public (it only has public links and code) or use Option A.
 
 ## Adding or removing sources

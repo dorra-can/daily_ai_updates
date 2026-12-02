@@ -5,7 +5,8 @@ name: Update AI news
 on:
   schedule:
     - cron: "17 * * * *"   # every hour at :17
-  workflow_dispatch:        # "Run workflow" button for an instant update
+    - cron: "43 4 * * 0"   # weekly keep-alive (see the keepalive job below)
+  workflow_dispatch:       # "Run workflow" button for an instant update
   push:
     branches: [main, claude/dreamy-feynman-b1iird]
     paths: ["docs/**", "build.py", "sources.json", ".github/workflows/update.yml"]
@@ -60,3 +61,35 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub pauses scheduled workflows in public repos after 60 days with no
+  # repository activity. Once a week (and on manual runs) this job:
+  #   1. re-enables this workflow through the API, which resets the timer, and
+  #   2. as a fallback, if nothing has been committed for 50 days, commits a
+  #      one-line timestamp to .github/keepalive, which is real repo activity.
+  keepalive:
+    if: github.event.schedule == '43 4 * * 0' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Re-enable this workflow (resets the inactivity timer)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"
+
+      - name: Commit a timestamp if the repo has been quiet for 50+ days
+        run: |
+          quiet_days=$(( ( $(date +%s) - $(git log -1 --format=%ct) ) / 86400 ))
+          echo "Last commit was $quiet_days days ago."
+          if [ "$quiet_days" -ge 50 ]; then
+            date -u +%Y-%m-%dT%H:%M:%SZ > .github/keepalive
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/keepalive
+            git commit -m "Keep scheduled news updates alive"
+            git push
+          fi
